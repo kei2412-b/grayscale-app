@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-from convert import convert
+from classify import classify
 
 # FastAPIアプリを作成
 app = FastAPI()
@@ -22,7 +22,7 @@ app.add_middleware(
 )
 
 
-@app.post("/api/grayscale")
+@app.post("/api/classify")
 async def grayscale(file: UploadFile = File(...)):
     """
     画像ファイルを受け取り、グレースケールに変換して返すエンドポイント。
@@ -42,17 +42,20 @@ async def grayscale(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="画像の読み込みに失敗しました。対応形式（JPEG, PNG等）か確認してください。")
 
     # BGR形式の画像をグレースケールに変換
-    gray_img = convert(img)
+    burger_name = classify(img)
 
     # グレースケール画像をPNGのバイトデータにエンコード
     # cv2.imencode は (成功フラグ, バイト列) のタプルを返す
-    success, encoded_image = cv2.imencode(".png", gray_img)
+    # success, encoded_image = cv2.imencode(".png", burger_name)
 
-    if not success:
-        raise HTTPException(status_code=500, detail="画像のエンコードに失敗しました。")
+    # if not success:
+    #     raise HTTPException(status_code=500, detail="画像のエンコードに失敗しました。")
 
-    # エンコードされた画像をbytesに変換
-    png_bytes = encoded_image.tobytes()
+    # # エンコードされた画像をbytesに変換
+    # png_bytes = encoded_image.tobytes()
 
     # PNG画像をレスポンスとして返す
-    return Response(content=png_bytes, media_type="image/png")
+    return {
+        "status": "success",
+        "result": burger_name,
+    }

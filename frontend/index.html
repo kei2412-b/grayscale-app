@@ -3,38 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>グレースケール変換アプリ</title>
+  <title>判別アプリ</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <h1>グレースケール変換アプリ</h1>
+  
 
-  <!-- ファイル選択と変換ボタン -->
-  <div class="controls">
-    <input type="file" id="file-input" accept="image/*" />
-    <button id="convert-btn" disabled>グレースケールに変換</button>
-  </div>
+  <header>
+    <div class="header">
+      <p>バーガー判別</p>
+    </div>
+    <h2>画像検索</h2>
+    <p>ハンバーガーの画像のみで、商品の情報を検索することができます</p>
+    <!-- ファイル選択と変換ボタン -->
+    <div class="first-container" id="first-container">
 
-  <!-- エラーメッセージ表示エリア -->
-  <p id="error-message"></p>
-
-  <!-- 変換前・変換後の画像を横並びで表示するエリア -->
-  <div class="images-container">
-
-    <!-- 元画像カード -->
-    <div class="image-card" id="original-card">
-      <h2>元画像</h2>
-      <img id="original-img" src="" alt="元画像" />
+      <input type="file" id="file-input" accept="image/*" />
+      <label for="file-input" class="upload-btn">画像の選択</label>
     </div>
 
-    <!-- 変換後画像カード -->
-    <div class="image-card" id="result-card">
-      <h2>グレースケール変換後</h2>
-      <img id="result-img" src="" alt="グレースケール画像" />
-    </div>
+    <!-- エラーメッセージ表示エリア -->
+    <p id="error-message"></p>
 
-  </div>
+    <!-- 変換前・変換後の画像を横並びで表示するエリア -->
+    <div class="hidden" id="result-container">
+      <!-- 元画像カード -->
+      <div class="image-card" id="original-card">
+        <!-- <h2>画像検索</h2> -->
+        <img id="original-img" src="" alt="元画像" />
+      </div>
+      <button id="predictionBtn" class="prediction-btn">検索</button>
+      <!-- <div class="space"></div> -->
+      <!-- 変換後画像カード -->
+      <!-- <div class="image-card" id="result-card">
+        <h2>グレースケール変換後</h2>
+        <img id="result-img" src="./DSC_0288.JPG" alt="グレースケール画像" />-->
+    </div>
+    <div id="resultArea" class="hidden">
+      <script></script>
+    </div>
+    <div class="space"></div>
+  </header>
+  <main  id="main">
+    <div class="slider-container">
+      <div class="slider-track" id="sliderTrack">
+        <div class="slide-card">
+          <p class="card-title">てりやきマックバーガー</p>
+          <ul class="spec-list">
+            <li><span>エネルギー(kcal)</span><strong>485</strong></li>
+            <li><span>たんぱく質(g)</span><strong>14.2</strong></li>
+            <li><span>脂質(g)</span><strong>31.3</strong></li>
+            <li><span>飽和脂肪酸(g)</span><strong>9.51</strong></li>
+            <li><span>炭水化物(g)</span><strong>37.4</strong></li>
+            <li><span>糖質(g)</span><strong>8</strong></li>
+            <li><span>食塩相当量(g)</span><strong>2.2</strong></li>
+          </ul>
+        </div>
+        <div class="slide-card">
+          <p class="card-title">ダブルチーズバーガー</p>
+          <ul class="spec-list">
+            <li><span>エネルギー(kcal)</span><strong>459</strong></li>
+            <li><span>たんぱく質(g)</span><strong>26.4</strong></li>
+            <li><span>脂質(g)</span><strong>25.1</strong></li>
+            <li><span>飽和脂肪酸(g)</span><strong>12.11</strong></li>
+            <li><span>炭水化物(g)</span><strong>31.8</strong></li>
+            <li><span>糖質(g)</span><strong>7</strong></li>
+            <li><span>食塩相当量(g)</span><strong>2.9</strong></li>
+          </ul>
+        </div>
+        <div class="slide-card">
+          <p class="card-title">ビッグマック</p>
+          <ul class="spec-list">
+            <li><span>エネルギー(kcal)</span><strong>524</strong></li>
+            <li><span>たんぱく質(g)</span><strong>26.1</strong></li>
+            <li><span>脂質(g)</span><strong>28.0</strong></li>
+            <li><span>飽和脂肪酸(g)</span><strong>10.77</strong></li>
+            <li><span>炭水化物(g)</span><strong>42.0</strong></li>
+            <li><span>糖質(g)</span><strong>8</strong></li>
+            <li><span>食塩相当量(g)</span><strong>2.7</strong></li>
+          </ul>
+        </div>
+        <div class="slide-card">
+          <p class="card-title">エビフィレオ</p>
+          <ul class="spec-list">
+            <li><span>エネルギー(kcal)</span><strong>408</strong></li>
+            <li><span>たんぱく質(g)</span><strong>111.4</strong></li>
+            <li><span>脂質(g)</span><strong>18.6</strong></li>
+            <li><span>飽和脂肪酸(g)</span><strong>5.12</strong></li>
+            <li><span>炭水化物(g)</span><strong>49.5</strong></li>
+            <li><span>糖質(g)</span><strong>6</strong></li>
+            <li><span>食塩相当量(g)</span><strong>2.2</strong></li>
+          </ul>
+        </div>
+        <div class="slide-card">
+          <p class="card-title">チーズバーガー</p>
+          <ul class="spec-list">
+            <li><span>エネルギー(kcal)</span><strong>310</strong></li>
+            <li><span>たんぱく質(g)</span><strong>15.9</strong></li>
+            <li><span>脂質(g)</span><strong>13.5</strong></li>
+            <li><span>飽和脂肪酸(g)</span><strong>6.41</strong></li>
+            <li><span>炭水化物(g)</span><strong>31.0</strong></li>
+            <li><span>糖質(g)</span><strong>7</strong></li>
+            <li><span>食塩相当量(g)</span><strong>1.9</strong></li>
+          </ul>
+        </div>
+        <div class="slide-card">
+          <p class="card-title">炙り醤油風 ダブル肉厚ビーフ</p>
+          <ul class="spec-list">
+            <li><span>エネルギー(kcal)</span><strong>633</strong></li>
+            <li><span>たんぱく質(g)</span><strong>38.0</strong></li>
+            <li><span>脂質(g)</span><strong>37.1</strong></li>
+            <li><span>飽和脂肪酸(g)</span><strong>17.59</strong></li>
+            <li><span>炭水化物(g)</span><strong>37.2</strong></li>
+            <li><span>糖質(g)</span><strong>8</strong></li>
+            <li><span>食塩相当量(g)</span><strong>3.5</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+
 
   <script src="script.js"></script>
 
