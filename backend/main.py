@@ -42,20 +42,12 @@ async def grayscale(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="画像の読み込みに失敗しました。対応形式（JPEG, PNG等）か確認してください。")
 
     # BGR形式の画像をグレースケールに変換
-    burger_name = classify(img)
-
-    # グレースケール画像をPNGのバイトデータにエンコード
-    # cv2.imencode は (成功フラグ, バイト列) のタプルを返す
-    # success, encoded_image = cv2.imencode(".png", burger_name)
-
-    # if not success:
-    #     raise HTTPException(status_code=500, detail="画像のエンコードに失敗しました。")
-
-    # # エンコードされた画像をbytesに変換
-    # png_bytes = encoded_image.tobytes()
+    burger_id, burger_name = classify(img)
+    
 
     # PNG画像をレスポンスとして返す
     return {
         "status": "success",
+        "id": str(burger_id),
         "result": burger_name,
     }

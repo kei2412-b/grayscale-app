@@ -11,7 +11,7 @@ const resultImg      = document.getElementById("result-img");
 //追加要素
 const firstContainer = document.getElementById("first-container");
 const resultContainer= document.getElementById("result-container");
-const mainBlock = document.getElementById("main");
+const sliderContainer = document.getElementById("sliderContainer");
 // pythonでバーガーの判別をする処理を行い、HTMLに表示するための変数
 const predictionBtn = document.getElementById("predictionBtn");
 const resultArea = document.getElementById("resultArea");
@@ -20,6 +20,56 @@ const track = document.getElementById("sliderTrack");
 const slides = document.querySelectorAll(".slide-card");
 let currentIndex = 0;
 const totalSlides = slides.length;
+
+function resetToInitialState() {
+  // 1. input要素のファイル選択を解除
+  fileInput.value = "";
+
+  // 2. 判定結果・複製カードのクリア
+  if (resultCard) {
+    resultCard.innerHTML = "";
+    resultCard.classList.add("hidden");
+    resultCard.classList.remove("result-card");
+  }
+
+  if (resultArea) {
+    resultArea.textContent = "";
+    resultArea.classList.add("hidden");
+    resultArea.classList.remove("result-area");
+  }
+
+  // 3. コンテナ類の表示切り替え
+  if (firstContainer) {
+    firstContainer.classList.remove("hidden");
+    firstContainer.classList.add("first-container");
+  }
+
+  if (resultContainer) {
+    resultContainer.classList.add("hidden");
+    resultContainer.classList.remove("result-container");
+  }
+
+  if (sliderContainer) {
+    sliderContainer.classList.remove("hidden");
+    sliderContainer.classList.add("slider-container");
+  }
+
+  // 4. ヘッダーの高さやプレビュー画像を初期化
+  if (header) {
+    header.style.height = ""; // インラインスタイルを削除してデフォルトに戻す
+  }
+  originalImg.src = "";
+
+  // 5. リセットボタン自体を非表示化
+  if (resetBtn) {
+    resetBtn.classList.add("hidden");
+  }
+}
+
+// リセットボタンが押されたときのイベント
+if (resetBtn) {
+  resetBtn.addEventListener("click", resetToInitialState);
+}
 // -------------------------------------------------------
 // ファイルが選択されたとき
 // -------------------------------------------------------
@@ -44,7 +94,8 @@ fileInput.addEventListener("change", () => {
       firstContainer.classList.remove('first-container');
       resultContainer.classList.remove('hidden');
       resultContainer.classList.add('result-container');
-      mainBlock.classList.add('hidden');
+      sliderContainer.classList.remove('slider-container')
+      sliderContainer.classList.add('hidden');
       originalImg.src = e.target.result; // 読み込んだ画像をimgタグにセット
       originalCard.style.display = "block"; // カードを表示する
       
@@ -54,13 +105,14 @@ fileInput.addEventListener("change", () => {
         const imgHeight = originalImg.clientHeight;
 
         //ボタンの取得
-        const button = predictionBtn || document.querySelector(".prediction^btn");
+        const button = predictionBtn || document.querySelector(".prediction-btn");
         const buttonHeight = button ? button.offsetHeight : 0;
         const gap = 16;
 
         // コンテナのサイズを設定
+        originalCard.style.height = `${imgHeight}px`;
         resultContainer.style.width = `${imgWidth}px`;
-        resultContainer.style.height = `${imgHeight + buttonHeight + gap}`;
+        resultContainer.style.height = `${imgHeight + buttonHeight + gap}px`;
       };
     };
     reader.readAsDataURL(file);
@@ -72,6 +124,8 @@ fileInput.addEventListener("change", () => {
     searchBtn.disabled = true;
   }
 });
+
+
 
 predictionBtn.addEventListener('click', async () => {
   //ファイルが選択されているか確認
@@ -99,6 +153,27 @@ predictionBtn.addEventListener('click', async () => {
 
     //FastAPIから返ってきた JSON {"status": "success", "result": "〇〇バーガー"}
     const data = await response.json();
+    const productId = data.id;
+    // const mainBlock = document.getElementById("main");
+    const header = document.getElementById("header");
+    const resultCard = document.getElementById("resultCard");
+
+    const targetSlide = Array.from(slides).find(
+      slide => slide.getAttribute('data-product') === productId
+    )
+
+    if (targetSlide) {
+      // カードを丸ごと複製
+      const clonedCard = targetSlide.cloneNode(true);
+
+      clonedCard.style.height = '100%'
+
+      header.style.height = '300px';
+      // 表示エリアを一旦クリアにしてから複製カードを挿入する
+      resultCard.classList.remove('hidden');
+      resultCard.classList.add('result-card');
+      resultCard.appendChild(clonedCard);
+    }
     console.log("受け取ったデータ:", data);
     //HTMLを結果表示のエリアに切り替える
     if (resultContainer) resultContainer.classList.remove('result-container');
@@ -113,74 +188,7 @@ predictionBtn.addEventListener('click', async () => {
     resultArea.textContent = `エラー: ${error.message}`;
   }
 });
-// -------------------------------------------------------
-// 「グレースケールに変換」ボタンが押されたとき
-// -------------------------------------------------------
-// searchBtn.addEventListener("click", async () => {
-//   const file = fileInput.files[0];
 
-//   // ファイルが選択されていない場合は何もしない
-//   if (!file) return;
-
-//   // ボタンを一時的に無効化して、連打を防ぐ
-//   searchBtn.disabled = true;
-//   searchBtn.textContent = "変換中...";
-
-//   // エラーメッセージを非表示にする
-//   errorMessage.style.display = "none";
-
-//   try {
-//     // FormData を使ってファイルをマルチパート形式でまとめる
-//     const formData = new FormData();
-//     formData.append("file", file); // "file" はバックエンドの引数名と一致させる
-
-//     // バックエンドのAPIにPOSTリクエストを送る
-//     const response = await fetch("http://localhost:8000/api/grayscale", {
-//       method: "POST",
-//       body: formData,
-//     });
-
-//     // レスポンスがエラーの場合は例外を投げる
-//     if (!response.ok) {
-//       const errorData = await response.json();
-//       throw new Error(errorData.detail || "変換に失敗しました。");
-//     }
-
-//     // レスポンスのバイナリデータ（PNG画像）を Blob として受け取る
-//     const blob = await response.blob();
-
-//     // Blob を画像URLに変換して <img> タグに表示する
-//     const imageUrl = URL.createObjectURL(blob);
-//     resultImg.src = imageUrl;
-//     resultCard.style.display = "block"; // 結果カードを表示する
-
-//   } catch (error) {
-//     // エラーが発生した場合はメッセージを表示する
-//     errorMessage.textContent = "エラー: " + error.message;
-//     errorMessage.style.display = "block";
-//   } finally {
-//     // 処理が終わったらボタンを元に戻す
-//     searchBtn.disabled = false;
-//     searchBtn.textContent = "グレースケールに変換";
-//   }
-// });
-
-//次のスライドへ移動する関数
-// function moveToNextSlide() {
-//   //最後のカードまで行ったら 0 に戻す
-//   currentIndex = (currentIndex + 1) % totalSlides;
-//   // x 軸方向に -100%, -200% とずらしていく
-//   track.style.transform = `transulateX(-${currentIndex * 100}%)`;
-
-// }
-// // 3秒（3000ミリ秒）ごとに自動実行
-// let slideInterval = setInterval(moveToNextSlide, 3000);
-// // マウスを乗せたときに一時停止し、離れたら再開する設定
-// const container = document.querySelector(".slider-container");
-// container.addEventListener("mouseenter", () => clearInterval(slideInterval));
-// container.addEventListener("mouseleave", () => {
-//   slideInterval = setInterval(moveToNextSlide, 3000)
-// })
 
 document.addEventListener("DOMContentLoaded", () => {
   const track = document.getElementById('sliderTrack');
